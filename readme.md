@@ -98,7 +98,9 @@ O cliente HTTP está configurado em `src/services/api.js`. Revise a propriedade 
 
 ## Pontos de atenção de segurança
 
-O código atual deve passar por uma revisão de segurança antes de ser utilizado com usuários, senhas ou dados reais. Entre os pontos identificados estão comparação de senhas em texto puro no fluxo de autenticação, chave JWT alternativa definida no código, política CORS permissiva e registro da string de conexão no console durante a inicialização.
+O código atual deve passar por uma revisão de segurança antes de ser utilizado com usuários, senhas ou dados reais. Entre os pontos identificados estão comparação e armazenamento de senhas em texto puro, endpoint de registro sem proteção adicional, chave JWT alternativa definida no código, política CORS permissiva e registro da string de conexão no console durante a inicialização.
+
+Há também um ponto crítico na configuração: a variável chamada `CHAVE_SECRETA_DO_BANCO` é descrita no próprio código como uma Service Role Key do Supabase, mas é utilizada para assinar tokens JWT. Uma chave administrativa do banco não deve ser reutilizada como segredo de assinatura de sessão. Separe os segredos e limite as permissões de cada credencial.
 
 Não reutilize credenciais reais no repositório. Utilize variáveis de ambiente ou mecanismos próprios de gerenciamento de segredos e corrija esses pontos antes de qualquer implantação com dados reais.
 
