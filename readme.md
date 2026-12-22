@@ -1,99 +1,127 @@
-# 👔 Luke Muke System - Atelier Management
+# Luke Muke System
 
-![Project Banner](https://via.placeholder.com/1200x400?text=Luke+Muke+System+Preview)
-_(Substitua este link depois por um print real da sua tela de Dashboard)_
+Sistema de gestão para um atelier de moda masculina, com área administrativa, ponto de venda e vitrine pública. O projeto combina uma API em ASP.NET Core com uma aplicação web em React.
 
-## 📖 Sobre o Projeto
+## Visão geral
 
-O **Luke Muke System** é uma solução completa de gestão (ERP) desenvolvida para um atelier de moda masculina. O sistema resolve o problema de controle de estoque complexo (grades de tamanhos e cores) e agiliza as vendas tanto no balcão (PDV) quanto online (Vitrine com integração WhatsApp).
+O Luke Muke System foi desenvolvido para organizar produtos, variantes de tamanho e cor, estoque e vendas. Também possui uma vitrine pública na qual clientes podem consultar produtos, montar um carrinho e encaminhar o pedido pelo WhatsApp.
 
-O projeto foi construído seguindo os princípios de **Arquitetura Limpa**, utilizando uma API robusta em .NET e um Frontend moderno e responsivo em React.
+## Prévia das telas
 
-## 🚀 Tecnologias Utilizadas
+As imagens desta seção são **pré-visualizações ilustrativas**, compostas a partir da estrutura, dos componentes e do tema presentes no código-fonte. Os valores e produtos exibidos são fictícios. Não são capturas de uma sessão real nem comprovam que o ambiente publicado esteja operacional.
 
-### Frontend (Web)
+### Dashboard administrativo
 
-- **React + Vite:** Para uma interface rápida e reativa.
-- **Tailwind CSS:** Para estilização moderna e tema "Dark & Gold".
-- **React Router DOM:** Navegação SPA (Single Page Application).
-- **Recharts:** Gráficos interativos para o Dashboard.
-- **React Hook Form:** Gerenciamento de formulários complexos.
-- **Axios:** Consumo de API REST.
+![Prévia ilustrativa do dashboard](docs/images/01-dashboard-preview.svg)
 
-### Backend (API)
+### Ponto de venda
 
-- **C# .NET 8:** Framework principal.
-- **Entity Framework Core:** ORM para manipulação de dados.
-- **JWT (JSON Web Token):** Autenticação e Segurança.
-- **Swagger:** Documentação automática da API.
+![Prévia ilustrativa do ponto de venda](docs/images/02-pdv-preview.svg)
 
-### Banco de Dados & Infra
+### Vitrine pública
 
-- **PostgreSQL (Supabase):** Banco de dados relacional na nuvem.
-- **Docker:** (Opcional) Containerização da aplicação.
+![Prévia ilustrativa da vitrine](docs/images/03-vitrine-preview.svg)
 
-## ✨ Funcionalidades Principais
+## Funcionalidades identificadas no código
 
-### 🛡️ Módulo Administrativo (Backoffice)
+### Área administrativa
 
-- [x] **Dashboard Interativo:** KPIs de vendas, valor em estoque e gráficos de desempenho semanal.
-- [x] **Gestão de Produtos:** CRUD completo com suporte a imagens via URL.
-- [x] **Controle de Variantes:** Sistema inteligente para gerenciar grades (Ex: Tamanho P/M/G e Cores) dentro de um único produto.
-- [x] **PDV (Ponto de Venda):** Interface ágil para vendas no balcão, com baixa automática de estoque.
-- [x] **Segurança:** Login autenticado via Token JWT.
+- Dashboard com indicadores de valor em estoque, produtos ativos e vendas do dia.
+- Gráfico de desempenho semanal.
+- Lista de vendas recentes apresentada no painel.
+- Cadastro, consulta, edição e exclusão de produtos.
+- Cadastro de informações e variantes de produtos.
+- Navegação entre visão geral, produtos e ponto de venda.
+- Acesso à vitrine pública.
 
-### 🛍️ Módulo do Cliente (Vitrine)
+### Ponto de venda
 
-- [x] **Catálogo Público:** Página acessível sem login para clientes visualizarem peças.
-- [x] **Carrinho de Compras:** Adição dinâmica de itens.
-- [x] **Checkout via WhatsApp:** Gera um pedido formatado e envia diretamente para o vendedor.
+- Consulta e pesquisa de produtos.
+- Inclusão e remoção de itens no carrinho.
+- Cálculo do total do pedido.
+- Finalização da venda por meio da API, com atualização do estoque conforme a implementação do backend.
 
-## 📸 Screenshots
+### Vitrine pública
 
-|                            Dashboard                             |                         PDV                          |
-| :--------------------------------------------------------------: | :--------------------------------------------------: |
-| ![Dashboard](https://via.placeholder.com/400x200?text=Dashboard) | ![PDV](https://via.placeholder.com/400x200?text=PDV) |
+- Catálogo de produtos.
+- Filtros por categoria.
+- Carrinho de compras.
+- Montagem de mensagem de pedido e encaminhamento para o WhatsApp.
+- Links para o Instagram do atelier.
 
-|                      Cadastro de Variantes                       |                       Vitrine Virtual                        |
-| :--------------------------------------------------------------: | :----------------------------------------------------------: |
-| ![Variantes](https://via.placeholder.com/400x200?text=Variantes) | ![Vitrine](https://via.placeholder.com/400x200?text=Vitrine) |
+## Tecnologias
 
-## ⚙️ Como Rodar Localmente
+| Camada | Tecnologias |
+|---|---|
+| Backend | C#, ASP.NET Core 8 |
+| Persistência | Entity Framework Core |
+| Banco de dados | PostgreSQL, com configuração para Supabase |
+| Frontend | React 19 e Vite |
+| Estilização | Tailwind CSS |
+| Gráficos | Recharts |
+| Navegação | React Router |
+| Requisições HTTP | Axios |
+| Autenticação implementada | JWT |
 
-### Pré-requisitos
+O repositório contém uma API organizada em controladores, modelos e contexto de dados, além de uma aplicação React separada. A documentação não classifica a estrutura como Clean Architecture, pois essa arquitetura não está demonstrada de forma completa na organização atual do código.
 
-- Node.js (v18+)
-- .NET SDK 8.0
-- Conta no Supabase (PostgreSQL)
+## Executar localmente
 
-### Passo 1: Configurar a API
+### Requisitos
 
-1.  Clone o repositório.
-2.  Navegue até a pasta da API:
-    ```bash
-    cd StoreManagerApi
-    ```
-3.  Configure a string de conexão no `appsettings.json`.
-4.  Rode as migrations para criar o banco:
-    ```bash
-    dotnet ef database update
-    ```
-5.  Inicie o servidor:
-    ```bash
-    dotnet run
-    ```
+- .NET SDK 8.
+- Node.js e npm.
+- Uma instância PostgreSQL acessível.
+- Configuração de conexão e chave JWT próprias para o ambiente local.
 
-### Passo 2: Configurar o Frontend
+### Backend
 
-1.  Navegue até a pasta web:
-    ```bash
-    cd store-manager-web
-    ```
-2.  Instale as dependências:
-    ```bash
-    npm install
-    ```
-3.  Rode o projeto:
-    ```bash
-    npm run dev
-    ```
+```bash
+cd StoreManagerApi
+dotnet restore
+dotnet run
+```
+
+Configure a conexão chamada `ConexaoSupabase` na configuração do ASP.NET Core. A aplicação executa as migrações do Entity Framework Core durante a inicialização.
+
+### Frontend
+
+Em outro terminal:
+
+```bash
+cd store-manager-web
+npm install
+npm run dev
+```
+
+O cliente HTTP está configurado em `src/services/api.js`. Revise a propriedade `baseURL` para apontar para a API local antes de testar a aplicação em desenvolvimento.
+
+## Pontos de atenção de segurança
+
+O código atual deve passar por uma revisão de segurança antes de ser utilizado com usuários, senhas ou dados reais. Entre os pontos identificados estão comparação de senhas em texto puro no fluxo de autenticação, chave JWT alternativa definida no código, política CORS permissiva e registro da string de conexão no console durante a inicialização.
+
+Não reutilize credenciais reais no repositório. Utilize variáveis de ambiente ou mecanismos próprios de gerenciamento de segredos e corrija esses pontos antes de qualquer implantação com dados reais.
+
+## Estrutura principal
+
+```text
+.
+├── StoreManagerApi/
+│   ├── Controllers/
+│   ├── Data/
+│   ├── Migrations/
+│   └── Models/
+└── store-manager-web/
+    └── src/
+        ├── components/
+        ├── pages/
+        ├── routes/
+        └── services/
+```
+
+## Autor
+
+**Diogo Nascimento**
+
+- GitHub: https://github.com/diogocoding
+- Repositório: https://github.com/diogocoding/LukeMuke-System
