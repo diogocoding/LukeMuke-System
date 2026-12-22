@@ -104,6 +104,8 @@ Há também um ponto crítico na configuração: a variável chamada `CHAVE_SECR
 
 Não reutilize credenciais reais no repositório. Utilize variáveis de ambiente ou mecanismos próprios de gerenciamento de segredos e corrija esses pontos antes de qualquer implantação com dados reais.
 
+O arquivo `RELATORIO_COMPLETO_PROJETO.md` é um registro histórico datado de 8 de dezembro de 2025, produzido durante uma investigação de problemas de implantação. As observações daquele documento descrevem o contexto da época e não devem ser interpretadas como confirmação do estado atual dos serviços.
+
 ## Estrutura principal
 
 ```text
