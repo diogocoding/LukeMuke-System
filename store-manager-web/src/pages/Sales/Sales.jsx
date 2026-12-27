@@ -14,7 +14,7 @@ export function Sales() {
   }
 
   useEffect(() => {
-    loadProducts();
+    api.get("/produtos").then((response) => setProducts(response.data));
   }, []);
 
   // Filtrar produtos na busca
