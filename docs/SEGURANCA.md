@@ -12,7 +12,7 @@ Configure no ambiente de hospedagem do backend:
 | `Jwt__Key` | Chave aleatoria exclusiva para assinar JWT, com pelo menos 32 bytes. Nao reutilize a Service Role Key do Supabase. |
 | `Jwt__Issuer` | Emissor esperado dos tokens. |
 | `Jwt__Audience` | Destinatario esperado dos tokens. |
-| `AllowedOrigins__0` | Origem HTTPS exata do frontend publicado, sem barra no final. |
+| `AllowedOrigins__0` | `https://luke-muke-systemdt.vercel.app`, domínio de produção verificado no projeto Vercel. |
 
 Em desenvolvimento, se `AllowedOrigins` nao estiver definido, sao permitidas apenas as origens locais `http://localhost:5173` e `http://localhost:4173`.
 
@@ -45,4 +45,4 @@ A conversao ocorre individualmente no login. Ate que cada conta faca login, sua 
 
 ## Antes de publicar
 
-Configure as variaveis acima no provedor de hospedagem e confirme a URL real do frontend em `AllowedOrigins__0`. Sem esses valores, a API encerra a inicializacao em vez de usar chaves ou conexoes padrao inseguras.
+Configure as variaveis acima no provedor de hospedagem. Para o frontend atualmente associado ao projeto Vercel `luke-muke-system`, use `https://luke-muke-systemdt.vercel.app` em `AllowedOrigins__0`. Sem esses valores, a API encerra a inicializacao em vez de usar chaves ou conexoes padrao inseguras.
