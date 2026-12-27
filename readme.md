@@ -1,14 +1,18 @@
 # Luke Muke System
 
-Sistema de gestão para um atelier de moda masculina, com área administrativa, ponto de venda e vitrine pública. O projeto combina uma API em ASP.NET Core com uma aplicação web em React.
+Sistema web de gestão para um atelier de moda masculina. O projeto reúne uma interface administrativa, módulo de produtos e estoque, ponto de venda e vitrine pública.
+
+Aplicação full stack construída com **ASP.NET Core 8, C#, Entity Framework Core, PostgreSQL, React 19 e Vite**. O foco é demonstrar organização de código, integração entre frontend e API REST, modelagem relacional, autenticação JWT e evolução de requisitos.
+
+> **Estado do projeto:** este repositório é mantido como projeto de portfólio e demonstração técnica. A infraestrutura de hospedagem e o banco remoto não fazem parte de uma demonstração permanente. Algumas telas e fluxos são parciais ou demonstrativos. Consulte as limitações abaixo.
 
 ## Visão geral
 
-O Luke Muke System foi desenvolvido para organizar produtos, variantes de tamanho e cor, estoque e vendas. Também possui uma vitrine pública na qual clientes podem consultar produtos, montar um carrinho e encaminhar o pedido pelo WhatsApp.
+O Luke Muke foi pensado para apoiar a rotina de um pequeno negócio de moda masculina, conectando a administração interna à experiência de consulta de produtos pelo cliente.
 
-## Prévia das telas
+## Prévia das interfaces
 
-As imagens desta seção são **pré-visualizações ilustrativas**, compostas a partir da estrutura, dos componentes e do tema presentes no código-fonte. Os valores e produtos exibidos são fictícios. Não são capturas de uma sessão real nem comprovam que o ambiente publicado esteja operacional.
+As imagens são **representações ilustrativas da interface**, preparadas para documentar a proposta visual. Os dados exibidos são fictícios e não representam uma sessão real.
 
 ### Dashboard administrativo
 
@@ -22,110 +26,231 @@ As imagens desta seção são **pré-visualizações ilustrativas**, compostas a
 
 ![Prévia ilustrativa da vitrine](docs/images/03-vitrine-preview.svg)
 
-## Funcionalidades identificadas no código
+## Funcionalidades e módulos
 
-### Área administrativa
+| Módulo | O que o código apresenta | Situação |
+|---|---|---|
+| Autenticação | Login, geração e validação de JWT, cadastro inicial protegido por chave de bootstrap e hash de senha | Implementado na API, depende de banco configurado |
+| Dashboard | Indicadores, gráficos e área de vendas recentes | Interface presente, parte dos dados é simulada |
+| Produtos | Listagem, cadastro e edição de produtos | API possui leitura pública e criação/edição autenticadas |
+| Variantes e estoque | Grade por tamanho, cor e quantidade | Modelagem e relacionamento presentes |
+| Ponto de venda | Busca de produtos, carrinho e cálculo de total | Interface presente, finalização integrada não implementada |
+| Vitrine | Catálogo, filtros, carrinho e encaminhamento de pedido pelo WhatsApp | Interface presente, catálogo depende da API |
 
-- Interface de dashboard com indicadores de estoque, produtos e vendas.
-- Gráfico semanal e lista de vendas demonstrativos, com valores simulados no frontend.
-- Telas para consultar, cadastrar e editar produtos e variantes.
-- Interface de exclusão de produtos, ainda sem rota correspondente implementada na API.
-- Navegação entre visão geral, produtos e ponto de venda.
-- Acesso à vitrine pública.
+## Arquitetura
 
-### Ponto de venda
+A solução está dividida em duas aplicações independentes.
 
-- Interface para pesquisar produtos e montar um carrinho.
-- Inclusão e remoção de itens e cálculo visual do total.
-- O botão de finalização chama `POST /produtos/checkout`, mas essa rota não está implementada atualmente no controller da API. Portanto, a conclusão da venda e a baixa de estoque não estão disponíveis como fluxo integrado.
+### Backend, StoreManagerApi
 
-### Vitrine pública
+API REST em C# com ASP.NET Core 8.
 
-- Catálogo de produtos.
-- Filtros por categoria.
-- Carrinho de compras.
-- Montagem de mensagem de pedido e encaminhamento para o WhatsApp.
-- Links para o Instagram do atelier.
+- **Controllers:** endpoints HTTP de autenticação e produtos.
+- **Data:** AppDbContext, responsável pelo mapeamento entre entidades e banco.
+- **Models:** entidades Produto, Variante, Venda e Usuario.
+- **Migrations:** histórico de evolução do esquema com Entity Framework Core.
+- **Program.cs:** injeção de dependências, PostgreSQL, autenticação JWT, autorização, CORS e pipeline HTTP.
+- **Dockerfile:** construção da API em contêiner.
+
+A persistência utiliza Entity Framework Core com o provedor Npgsql para PostgreSQL. As migrations versionadas descrevem a evolução das tabelas, incluindo produtos, variantes, vendas, usuários e campos de imagens dos produtos.
+
+### Frontend, store-manager-web
+
+Aplicação SPA construída com React 19 e Vite.
+
+- **components/layout:** componentes estruturais, como menu lateral e layout administrativo.
+- **pages/Auth:** interface de login.
+- **pages/Dashboard:** painel de indicadores.
+- **pages/Products:** listagem e formulário de produtos.
+- **pages/Sales:** interface de ponto de venda.
+- **pages/Shop:** vitrine pública.
+- **routes:** configuração de rotas.
+- **services:** cliente HTTP Axios e interceptor para envio do token JWT.
+
+### Fluxo de comunicação
+
+~~~text
+┌──────────────────────────────────────────────┐
+│              React 19 + Vite                 │
+│                                              │
+│  Login  Dashboard  Produtos  PDV  Vitrine    │
+│                 │                            │
+│          Axios + JWT Bearer                  │
+└──────────────────────┬───────────────────────┘
+                       │ HTTP / JSON
+                       ▼
+┌──────────────────────────────────────────────┐
+│             ASP.NET Core 8 API               │
+│                                              │
+│       AuthController  ProdutosController     │
+│                    │                         │
+│                AppDbContext                  │
+│                    │                         │
+│          Entity Framework Core               │
+└──────────────────────┬───────────────────────┘
+                       │ Npgsql
+                       ▼
+┌──────────────────────────────────────────────┐
+│                 PostgreSQL                   │
+│                                              │
+│ Produtos  Variantes  Vendas  Usuarios        │
+└──────────────────────────────────────────────┘
+~~~
+
+O diagrama representa a arquitetura prevista pelo código. Não significa que os serviços externos estejam atualmente provisionados ou disponíveis.
 
 ## Tecnologias
 
-| Camada | Tecnologias |
+| Área | Tecnologias |
 |---|---|
-| Backend | C#, ASP.NET Core 8 |
-| Persistência | Entity Framework Core |
-| Banco de dados | PostgreSQL, com configuração para Supabase |
-| Frontend | React 19 e Vite |
-| Estilização | Tailwind CSS |
-| Gráficos | Recharts |
-| Navegação | React Router |
+| Linguagem backend | C# |
+| Framework backend | ASP.NET Core 8 |
+| API | Controllers REST, JSON |
+| ORM | Entity Framework Core 8 |
+| Banco relacional | PostgreSQL |
+| Driver PostgreSQL | Npgsql |
+| Autenticação | JWT Bearer |
+| Hash de senhas | ASP.NET Core PasswordHasher |
+| Frontend | React 19 |
+| Build e desenvolvimento | Vite 7 |
+| Rotas | React Router |
 | Requisições HTTP | Axios |
-| Autenticação implementada | JWT |
+| Formulários | React Hook Form |
+| Gráficos | Recharts |
+| Estilização | Tailwind CSS |
+| Ícones | Lucide React |
+| Qualidade de código | ESLint |
+| Automação | GitHub Actions |
+| Contêiner | Docker |
 
-O repositório contém uma API organizada em controladores, modelos e contexto de dados, além de uma aplicação React separada. A documentação não classifica a estrutura como Clean Architecture, pois essa arquitetura não está demonstrada de forma completa na organização atual do código.
+## Estrutura do repositório
 
-## Executar localmente
+~~~text
+LukeMuke-System/
+├── .github/
+│   └── workflows/
+│       └── validacao.yml
+├── docs/
+│   ├── images/
+│   │   ├── 01-dashboard-preview.svg
+│   │   ├── 02-pdv-preview.svg
+│   │   └── 03-vitrine-preview.svg
+│   ├── ARQUITETURA.md
+│   └── SEGURANCA.md
+├── StoreManagerApi/
+│   ├── Controllers/
+│   │   ├── AuthController.cs
+│   │   └── ProdutosController.cs
+│   ├── Data/
+│   │   └── AppDbContext.cs
+│   ├── Migrations/
+│   ├── Models/
+│   │   ├── Produto.cs
+│   │   ├── Usuario.cs
+│   │   ├── Variantes.cs
+│   │   └── Venda.cs
+│   ├── Properties/
+│   ├── Dockerfile
+│   ├── Program.cs
+│   └── StoreManagerApi.csproj
+├── store-manager-web/
+│   ├── public/
+│   ├── src/
+│   │   ├── components/layout/
+│   │   ├── pages/
+│   │   │   ├── Auth/
+│   │   │   ├── Dashboard/
+│   │   │   ├── Products/
+│   │   │   ├── Sales/
+│   │   │   └── Shop/
+│   │   ├── routes/
+│   │   ├── services/
+│   │   ├── App.jsx
+│   │   ├── index.css
+│   │   └── main.jsx
+│   ├── package.json
+│   └── vite.config.js
+├── .gitignore
+├── SistemadeVendaDT.sln
+└── readme.md
+~~~
 
-### Requisitos
+## Decisões técnicas e segurança
+
+A revisão de segurança introduziu ou consolidou as seguintes práticas no backend:
+
+- Senhas novas são armazenadas com hash por meio de PasswordHasher<Usuario>.
+- Senhas legadas em texto puro podem ser convertidas para hash após autenticação bem-sucedida.
+- O cadastro inicial exige uma chave temporária enviada no cabeçalho X-Bootstrap-Key e só funciona enquanto não existir usuário cadastrado.
+- A chave JWT, emissor e audiência são obtidos da configuração do ambiente, sem segredo fixo alternativo no código.
+- A API valida assinatura, emissor, audiência e validade temporal do JWT.
+- A origem CORS é configurada explicitamente.
+- A string de conexão não é registrada nos logs.
+- A leitura de produtos permanece pública para a vitrine. Criação e edição exigem autenticação.
+- Arquivos de build e configurações locais sensíveis são ignorados pelo Git.
+
+Essas medidas representam o estado do código, não uma certificação de segurança. Consulte [docs/SEGURANCA.md](docs/SEGURANCA.md).
+
+## Limitações conhecidas
+
+O repositório não deve ser apresentado como um ERP comercial completo ou como uma aplicação atualmente disponível para operação.
+
+- O dashboard contém indicadores e visualizações com dados demonstrativos no frontend. A chamada GET /produtos/dashboard não possui endpoint correspondente na API.
+- A interface de produtos apresenta ação de exclusão, mas não existe endpoint DELETE /api/produtos/{id} no controller atual.
+- O ponto de venda chama POST /produtos/checkout, mas a API não implementa esse endpoint. Portanto, a conclusão integrada da venda e a baixa de estoque não estão disponíveis.
+- A entidade e a tabela de vendas existem no modelo e nas migrations, mas isso não equivale a um processo de vendas completo.
+- As rotas administrativas do frontend não possuem um guard de navegação próprio. A proteção de operações deve ser aplicada e validada no backend.
+- O cadastro e a edição de produtos estão implementados no controller, mas não há cobertura de testes automatizados de integração demonstrando todos os cenários.
+- O banco remoto e os serviços de hospedagem não são dependências permanentes deste repositório.
+
+## Executar o código localmente
+
+A execução local é opcional e requer configuração própria. Não há banco remoto de demonstração garantido.
+
+### Pré-requisitos
 
 - .NET SDK 8.
-- Node.js e npm.
+- Node.js compatível com Vite 7.
+- npm.
 - Uma instância PostgreSQL acessível.
-- Configuração de conexão e chave JWT próprias para o ambiente local.
 
-### Backend
+### API
 
-```bash
+Configure ConnectionStrings:DefaultConnection e os parâmetros Jwt:Key, Jwt:Issuer, Jwt:Audience e AllowedOrigins:0 usando User Secrets ou variáveis de ambiente. Não adicione credenciais ao Git.
+
+~~~bash
 cd StoreManagerApi
 dotnet restore
 dotnet run
-```
+~~~
 
-Configure a conexão chamada `ConexaoSupabase` na configuração do ASP.NET Core. A aplicação executa as migrações do Entity Framework Core durante a inicialização.
+A API executa as migrations pendentes na inicialização. Isso exige que o PostgreSQL esteja acessível e que a conta configurada tenha as permissões necessárias.
 
 ### Frontend
 
 Em outro terminal:
 
-```bash
+~~~bash
 cd store-manager-web
 npm install
 npm run dev
-```
+~~~
 
-O cliente HTTP está configurado em `src/services/api.js`. Revise a propriedade `baseURL` para apontar para a API local antes de testar a aplicação em desenvolvimento.
+O endereço da API está definido em src/services/api.js. Para executar localmente, revise o baseURL para apontar para a instância local.
 
-## Pontos de atenção de segurança
+### Validação automatizada
 
-O código atual deve passar por uma revisão de segurança antes de ser utilizado com usuários, senhas ou dados reais. Entre os pontos identificados estão comparação e armazenamento de senhas em texto puro, endpoint de registro sem proteção adicional, chave JWT alternativa definida no código, política CORS permissiva e registro da string de conexão no console durante a inicialização.
+O workflow em .github/workflows/validacao.yml automatiza validações de build do backend e frontend, além de lint do frontend. A aprovação confirma essas etapas de compilação e análise estática, não a disponibilidade de banco remoto nem a conclusão de todos os fluxos de negócio.
 
-Além disso, o controller de produtos não aplica o atributo `[Authorize]`, apesar de a autenticação JWT estar configurada no pipeline. As rotas administrativas da API não devem ser consideradas protegidas apenas porque a aplicação possui uma tela de login. O dashboard também consulta `GET /produtos/dashboard` e a tela de produtos chama `DELETE /produtos/{id}`, mas essas rotas não estão implementadas no controller atual.
+## Documentação complementar
 
-Há também um ponto crítico na configuração: a variável chamada `CHAVE_SECRETA_DO_BANCO` é descrita no próprio código como uma Service Role Key do Supabase, mas é utilizada para assinar tokens JWT. Uma chave administrativa do banco não deve ser reutilizada como segredo de assinatura de sessão. Separe os segredos e limite as permissões de cada credencial.
-
-Não reutilize credenciais reais no repositório. Utilize variáveis de ambiente ou mecanismos próprios de gerenciamento de segredos e corrija esses pontos antes de qualquer implantação com dados reais.
-
-O arquivo `RELATORIO_COMPLETO_PROJETO.md` é um registro histórico datado de 8 de dezembro de 2025, produzido durante uma investigação de problemas de implantação. As observações daquele documento descrevem o contexto da época e não devem ser interpretadas como confirmação do estado atual dos serviços.
-
-## Estrutura principal
-
-```text
-.
-├── StoreManagerApi/
-│   ├── Controllers/
-│   ├── Data/
-│   ├── Migrations/
-│   └── Models/
-└── store-manager-web/
-    └── src/
-        ├── components/
-        ├── pages/
-        ├── routes/
-        └── services/
-```
+- [Arquitetura e organização do código](docs/ARQUITETURA.md)
+- [Configuração e decisões de segurança](docs/SEGURANCA.md)
+- [Workflow de validação](.github/workflows/validacao.yml)
 
 ## Autor
 
 **Diogo Nascimento**
 
-- GitHub: https://github.com/diogocoding
-- Repositório: https://github.com/diogocoding/LukeMuke-System
+- GitHub: [@diogocoding](https://github.com/diogocoding)
+- Projeto: [LukeMuke-System](https://github.com/diogocoding/LukeMuke-System)
