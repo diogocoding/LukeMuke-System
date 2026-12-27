@@ -8,14 +8,14 @@ export function Sales() {
   const [cart, setCart] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
 
-  useEffect(() => {
-    loadProducts();
-  }, []);
-
   async function loadProducts() {
     const response = await api.get("/produtos");
     setProducts(response.data);
   }
+
+  useEffect(() => {
+    api.get("/produtos").then((response) => setProducts(response.data));
+  }, []);
 
   // Filtrar produtos na busca
   const filteredProducts = products.filter((p) =>
