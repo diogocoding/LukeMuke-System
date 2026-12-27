@@ -3,98 +3,92 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using StoreManagerApi.Data;
-// ❌ REMOVA QUALQUER USING QUE APONTE PARA StoreManagerApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// =================================================================================
-// 1. CONFIGURAÇÃO DO BANCO DE DADOS
-// =================================================================================
+var connectionString = builder.Configuration.GetConnectionString("ConexaoSupabase");
+if (string.IsNullOrWhiteSpace(connectionString))
+    throw new InvalidOperationException("Configure ConnectionStrings:ConexaoSupabase no ambiente.");
 
-// Pega a string de conexão (Conexão Direta: db.tmhtk...)
-var stringConexao = builder.Configuration.GetConnectionString("ConexaoSupabase");
-
-// DIAGNÓSTICO
-Console.WriteLine("==================================================");
-Console.WriteLine($"[DIAGNÓSTICO] O SISTEMA LEU DO ARQUIVO:");
-Console.WriteLine(stringConexao);
-Console.WriteLine("==================================================");
-
-// Usa a string lida para todas as operações
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseNpgsql(stringConexao));
+    options.UseNpgsql(connectionString));
 
+var jwtKey = builder.Configuration["Jwt:Key"];
+var jwtIssuer = builder.Configuration["Jwt:Issuer"];
+var jwtAudience = builder.Configuration["Jwt:Audience"];
 
+if (string.IsNullOrWhiteSpace(jwtKey) || Encoding.UTF8.GetByteCount(jwtKey) < 32)
+    throw new InvalidOperationException("Configure Jwt:Key com pelo menos 32 bytes no ambiente.");
+if (string.IsNullOrWhiteSpace(jwtIssuer) || string.IsNullOrWhiteSpace(jwtAudience))
+    throw new InvalidOperationException("Configure Jwt:Issuer e Jwt:Audience no ambiente.");
 
-// 2. Configuração do JWT (Segurança)
-// Lendo a CHAVE_SECRETA_DO_BANCO (Service Role Key)
-var chaveDeSeguranca = Environment.GetEnvironmentVariable("CHAVE_SECRETA_DO_BANCO");
+var signingKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey));
 
-var key = Encoding.ASCII.GetBytes(chaveDeSeguranca ?? "ESTA_E_UMA_CHAVE_MUITO_SECRETA_DO_LUKE_MUKE_SYSTEM_2025");
-
-builder.Services.AddAuthentication(x =>
-{
-    x.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-    x.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-})
-.AddJwtBearer(x =>
-{
-    x.RequireHttpsMetadata = false;
-    x.SaveToken = true;
-    x.TokenValidationParameters = new TokenValidationParameters
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
     {
-        ValidateIssuerSigningKey = true,
-        IssuerSigningKey = new SymmetricSecurityKey(key),
-        ValidateIssuer = false,
-        ValidateAudience = false
-    };
-});
+        options.RequireHttpsMetadata = !builder.Environment.IsDevelopment();
+        options.SaveToken = false;
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = signingKey,
+            ValidateIssuer = true,
+            ValidIssuer = jwtIssuer,
+            ValidateAudience = true,
+            ValidAudience = jwtAudience,
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.FromMinutes(1)
+        };
+    });
 
-// 3. Configuração do CORS
+var allowedOrigins = builder.Configuration.GetSection("AllowedOrigins").Get<string[]>() ?? [];
+if (builder.Environment.IsDevelopment() && allowedOrigins.Length == 0)
+    allowedOrigins = ["http://localhost:5173", "http://localhost:4173"];
+if (allowedOrigins.Length == 0)
+    throw new InvalidOperationException("Configure AllowedOrigins com os domínios autorizados do frontend.");
+
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy("AllowReactApp", builder =>
-    {
-        builder.SetIsOriginAllowed(origin => true)
-                .AllowAnyHeader()
-                .AllowAnyMethod();
-    });
+    options.AddPolicy("FrontendOnly", policy =>
+        policy.WithOrigins(allowedOrigins)
+              .AllowAnyHeader()
+              .AllowAnyMethod());
 });
 
+builder.Services.AddAuthorization();
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
-// =================================================================================
-// --- MIGRAÇÃO AUTOMÁTICA ---
-// =================================================================================
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
     try
     {
         var context = services.GetRequiredService<AppDbContext>();
-        context.Database.Migrate(); 
-        Console.WriteLine("✅ SUCESSO! Banco de dados conectado e migrado!");
+        context.Database.Migrate();
+        services.GetRequiredService<ILogger<Program>>()
+            .LogInformation("Banco de dados conectado e migrações aplicadas.");
     }
     catch (Exception ex)
     {
-        var logger = services.GetRequiredService<ILogger<Program>>();
-        logger.LogError(ex, "❌ ERRO CRÍTICO AO CONECTAR.");
+        services.GetRequiredService<ILogger<Program>>()
+            .LogError(ex, "Falha ao conectar ao banco ou aplicar migrações.");
+        throw;
     }
 }
-// --- FIM MIGRAÇÃO AUTOMÁTICA ---
 
-// Pipeline
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
 
-app.UseCors("AllowReactApp");
+app.UseHttpsRedirection();
+app.UseCors("FrontendOnly");
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
