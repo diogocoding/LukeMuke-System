@@ -8,9 +8,9 @@ using StoreManagerApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
-var connectionString = builder.Configuration.GetConnectionString("ConexaoSupabase");
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 if (string.IsNullOrWhiteSpace(connectionString))
-    throw new InvalidOperationException("Configure ConnectionStrings:ConexaoSupabase no ambiente.");
+    throw new InvalidOperationException("Configure ConnectionStrings:DefaultConnection no ambiente.");
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(connectionString));
