@@ -1,0 +1,41 @@
+name: Validacao da aplicacao
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  backend:
+    name: Build da API .NET 8
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Restaurar dependencias
+        run: dotnet restore StoreManagerApi/StoreManagerApi.csproj
+      - name: Compilar API
+        run: dotnet build StoreManagerApi/StoreManagerApi.csproj --configuration Release --no-restore
+
+  frontend:
+    name: Lint e build do frontend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: store-manager-web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: store-manager-web/package-lock.json
+      - name: Instalar dependencias
+        run: npm ci
+      - name: Verificar lint
+        run: npm run lint
+      - name: Gerar build
+        run: npm run build
