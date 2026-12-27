@@ -8,7 +8,7 @@ Configure no ambiente de hospedagem do backend:
 
 | Variavel | Finalidade |
 | --- | --- |
-| `ConnectionStrings__ConexaoSupabase` | String de conexao PostgreSQL do Supabase. |
+| `ConnectionStrings__DefaultConnection` | String de conexao PostgreSQL do Supabase. |
 | `Jwt__Key` | Chave aleatoria exclusiva para assinar JWT, com pelo menos 32 bytes. Nao reutilize a Service Role Key do Supabase. |
 | `Jwt__Issuer` | Emissor esperado dos tokens. |
 | `Jwt__Audience` | Destinatario esperado dos tokens. |
