@@ -35,6 +35,10 @@ jobs:
           cache-dependency-path: store-manager-web/package-lock.json
       - name: Instalar dependencias
         run: npm ci
+      - name: Auditar dependencias
+        run: |
+          npm audit --json > npm-audit.json || true
+          node -e 'const a=require("./npm-audit.json"); console.log(JSON.stringify({metadata:a.metadata?.vulnerabilities,packages:Object.entries(a.vulnerabilities||{}).map(([name,v])=>({name,severity:v.severity,isDirect:v.isDirect,via:v.via.map(x=>typeof x==="string"?x:{name:x.name,title:x.title,range:x.range}),fixAvailable:v.fixAvailable}))},null,2))'
       - name: Verificar lint
         run: npm run lint
       - name: Gerar build
