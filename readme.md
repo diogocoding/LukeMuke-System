@@ -26,20 +26,18 @@ As imagens desta seção são **pré-visualizações ilustrativas**, compostas a
 
 ### Área administrativa
 
-- Dashboard com indicadores de valor em estoque, produtos ativos e vendas do dia.
-- Gráfico de desempenho semanal.
-- Lista de vendas recentes apresentada no painel.
-- Cadastro, consulta, edição e exclusão de produtos.
-- Cadastro de informações e variantes de produtos.
+- Interface de dashboard com indicadores de estoque, produtos e vendas.
+- Gráfico semanal e lista de vendas demonstrativos, com valores simulados no frontend.
+- Telas para consultar, cadastrar e editar produtos e variantes.
+- Interface de exclusão de produtos, ainda sem rota correspondente implementada na API.
 - Navegação entre visão geral, produtos e ponto de venda.
 - Acesso à vitrine pública.
 
 ### Ponto de venda
 
-- Consulta e pesquisa de produtos.
-- Inclusão e remoção de itens no carrinho.
-- Cálculo do total do pedido.
-- Finalização da venda por meio da API, com atualização do estoque conforme a implementação do backend.
+- Interface para pesquisar produtos e montar um carrinho.
+- Inclusão e remoção de itens e cálculo visual do total.
+- O botão de finalização chama `POST /produtos/checkout`, mas essa rota não está implementada atualmente no controller da API. Portanto, a conclusão da venda e a baixa de estoque não estão disponíveis como fluxo integrado.
 
 ### Vitrine pública
 
@@ -99,6 +97,8 @@ O cliente HTTP está configurado em `src/services/api.js`. Revise a propriedade 
 ## Pontos de atenção de segurança
 
 O código atual deve passar por uma revisão de segurança antes de ser utilizado com usuários, senhas ou dados reais. Entre os pontos identificados estão comparação e armazenamento de senhas em texto puro, endpoint de registro sem proteção adicional, chave JWT alternativa definida no código, política CORS permissiva e registro da string de conexão no console durante a inicialização.
+
+Além disso, o controller de produtos não aplica o atributo `[Authorize]`, apesar de a autenticação JWT estar configurada no pipeline. As rotas administrativas da API não devem ser consideradas protegidas apenas porque a aplicação possui uma tela de login. O dashboard também consulta `GET /produtos/dashboard` e a tela de produtos chama `DELETE /produtos/{id}`, mas essas rotas não estão implementadas no controller atual.
 
 Há também um ponto crítico na configuração: a variável chamada `CHAVE_SECRETA_DO_BANCO` é descrita no próprio código como uma Service Role Key do Supabase, mas é utilizada para assinar tokens JWT. Uma chave administrativa do banco não deve ser reutilizada como segredo de assinatura de sessão. Separe os segredos e limite as permissões de cada credencial.
 
